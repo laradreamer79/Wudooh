@@ -1,15 +1,17 @@
-import Foundation
 import Observation
 
 @Observable
 final class OnboardingViewModel {
     var currentPage = 0
-    let lastPage = 1
+    let pageCount = 2
 
-    var isLastPage: Bool { currentPage == lastPage }
+    var isLastPage: Bool { currentPage == pageCount - 1 }
+    var buttonTitle: String { isLastPage ? "ابدأ الآن" : "التالي" }
 
-    func next() {
-        if currentPage < lastPage {
+    func next(onFinish: () -> Void) {
+        if isLastPage {
+            onFinish()
+        } else {
             currentPage += 1
         }
     }

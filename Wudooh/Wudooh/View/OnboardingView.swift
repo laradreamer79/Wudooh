@@ -9,100 +9,119 @@ struct OnboardingView: View {
             Theme.background.ignoresSafeArea()
 
             VStack(spacing: 24) {
-                // تخطي (يظهر في أول صفحة فقط)
                 HStack {
-                    Button("تخطي", action: onFinish)
-                        .foregroundStyle(.secondary)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .opacity(viewModel.isLastPage ? 0 : 1)
-                        .disabled(viewModel.isLastPage)
-                        .accessibilityHidden(viewModel.isLastPage)
+                    if !viewModel.isLastPage {
+                        Button(action: onFinish) {
+                            Text("تخطي")
+                                .font(.body)
+                                .foregroundStyle(Theme.secondaryText)
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: 44)
+                                .glassEffect(.regular.interactive(), in: .capsule)
+                        }
+                        .buttonStyle(.plain)
+                    }
                     Spacer()
                 }
+                .frame(minHeight: 44)
 
-                TabView(selection: $viewModel.currentPage) {
-                    firstPage.tag(0)
-                    secondPage.tag(1)
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-
-                // النقاط الثلاث مثل التصميم
-                HStack(spacing: 6) {
-                    ForEach(0..<3, id: \.self) { _ in
-                        Circle().frame(width: 6, height: 6)
+                GeometryReader { geometry in
+                    ScrollView {
+                        Group {
+                            if viewModel.currentPage == 0 {
+                                firstPage
+                            } else {
+                                secondPage
+                            }
+                        }
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                     }
                 }
-                .foregroundStyle(.gray)
-                .accessibilityHidden(true)
 
-                Button(viewModel.isLastPage ? "ابدأ الآن" : "التالي") {
-                    if viewModel.isLastPage {
-                        onFinish()
-                    } else {
-                        withAnimation { viewModel.next() }
-                    }
+                pageDots
+
+                Button {
+                    viewModel.next(onFinish: onFinish)
+                } label: {
+                    Text(viewModel.buttonTitle)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: 338, minHeight: 52)
+                        .glassEffect(
+                            .regular.tint(Theme.accent).interactive(),
+                            in: .rect(cornerRadius: 14)
+                        )
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(.plain)
             }
-            .padding(.horizontal, 30)
+            .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
+        .environment(\.layoutDirection, .rightToLeft)
     }
 
     private var firstPage: some View {
-        ScrollView {
+        VStack(spacing: 32) {
+            Image("OnboardingImage") // غيريه لاسم الصورة في Assets
+                .resizable()
+                .scaledToFit()
+                .accessibilityLabel("تحويل صورة إلى ترجمة بلغة الإشارة")
+
             VStack(alignment: .leading, spacing: 12) {
-                Image("photo2")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, 40)
-                    .accessibilityHidden(true)
+                Text("من الصورة إلى لغة الإشارة")
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
 
-                Text("من الصورة إلى لغة الإشارة")
-                    .font(.title3.bold())
-
-                Text("التقط صورة من أي مكان وسيتم ترجمتها الى لغة الإشارة")
-                    .font(.callout)
+                Text("التقط صورة من أي مكان وسيتم ترجمتها الى لغة الإشارة")
+                    .font(.body)
             }
             .foregroundStyle(Theme.accent)
-            .padding(.top, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private var secondPage: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                featureCard("التقط صورة او اختر من المعرض", icon: "camera.fill")
-                featureCard("سيتم ترجمتها إلى فيديو بلغة الاشارة", icon: "play.rectangle.fill")
-                featureCard("يمكنك حفظها او الرجوع إليها لاحقًا", icon: "bookmark.fill")
-            }
-            .padding(.top, 60)
-            .padding(.horizontal, 4)
+        VStack(spacing: 32) {
+            featureCard(icon: "camera", text: "التقط صورة او اختر من المعرض")
+            featureCard(icon: "play.rectangle.fill", text: "سيتم ترجمتها إلى فيديو بلغة الاشارة")
+            featureCard(icon: "bookmark.fill", text: "يمكنك حفظها او الرجوع إليها لاحقًا")
         }
     }
 
-    private func featureCard(_ title: LocalizedStringKey, icon: String) -> some View {
+    private func featureCard(icon: String, text: String) -> some View {
         HStack(spacing: 12) {
-            Text(title)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer()
+            Text(text)
+                .font(.body)
+                .foregroundStyle(Theme.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
             Image(systemName: icon)
+                .font(.title3)
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
+                .frame(width: 52, height: 52)
                 .background(Theme.accent, in: Circle())
                 .accessibilityHidden(true)
         }
-        .padding(14)
-        .frame(minHeight: 84)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 10))
-        .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
+        .padding(.horizontal, 18)
+        .frame(maxWidth: 338, minHeight: 100)
+        .glassEffect(.regular.tint(.white.opacity(0.7)), in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
+    }
+
+    private var pageDots: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<3, id: \.self) { _ in
+                Circle()
+                    .fill(Theme.secondaryText)
+                    .frame(width: 8, height: 8)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("الصفحة \(viewModel.currentPage + 1) من \(viewModel.pageCount)")
     }
 }
 
 #Preview {
     OnboardingView(onFinish: {})
-        .environment(\.layoutDirection, .rightToLeft)
 }
