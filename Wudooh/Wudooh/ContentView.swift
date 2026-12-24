@@ -16,10 +16,8 @@ struct ContentView: View {
                 .transition(.opacity)
             } else {
                 // مؤقتاً إلى أن تسوين الشاشة الرئيسية
-                ZStack {
-                    Theme.background.ignoresSafeArea()
-                    Text("الشاشة الرئيسية")
-                }
+                CameraView()
+                    .preferredColorScheme(.light)
             }
         }
         .task {

@@ -4,15 +4,41 @@
 //
 //  Created by Lamya on 22/12/2026.
 //
-
 import SwiftUI
 
-struct HistoryView: View {
+struct RecentlyView: View {
+    let viewModel: RecentViewModel
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ScrollView {
+            VStack(spacing: 20) {
+                ForEach(viewModel.sortedTranslations) { item in
+                    TranslationCard(item: item, history: viewModel)
+                }
+
+                // تنبيه الـ٧ أيام
+                HStack {
+                    Image(systemName: "exclamationmark.circle")
+                        .foregroundStyle(Color("WudoohSecondaryColor"))
+                    Text("يتم حفظ ترجماتك الأخيرة لمدة ٧ أيام، والمثبتة تبقى حتى تلغي تثبيتها.")
+                        .foregroundStyle(.secondary)
+                }
+                .font(.caption)
+            }
+            .padding()
+            // يحرك الكرت لمكانه لما تثبتينه
+            .animation(.default, value: viewModel.sortedTranslations.map(\.id))
+        }
+        .background(Color("WudoohPrimaryColor"))
+        .navigationTitle("الترجمات الأخيرة")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { viewModel.removeOld() }
     }
 }
 
 #Preview {
-    HistoryView()
+    NavigationStack {
+        RecentlyView(viewModel: RecentViewModel())
+    }
+    .environment(\.layoutDirection, .rightToLeft)
 }
