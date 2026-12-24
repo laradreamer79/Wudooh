@@ -1,8 +1,25 @@
-//
-//  SplashView.swift
-//  
-//
-//  Created by lama farhan on 13/07/1448 AH.
-//
+import SwiftUI
 
-import Foundation
+struct SplashView: View {
+    var body: some View {
+        ZStack {
+            Theme.background.ignoresSafeArea()
+
+            VStack(spacing: 32) {
+                Image("WudoohLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 220)
+                    .accessibilityHidden(true)
+
+                Text("وضوح")
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(Theme.accent)
+            }
+        }
+    }
+}
+
+#Preview {
+    SplashView()
+}
