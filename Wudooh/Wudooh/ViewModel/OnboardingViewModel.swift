@@ -6,7 +6,7 @@ final class OnboardingViewModel {
     let pageCount = 2
 
     var isLastPage: Bool { currentPage == pageCount - 1 }
-    var buttonTitle: String { isLastPage ? "ابدأ الآن" : "التالي" }
+    var buttonTitle: String { isLastPage ? "ابدأ الان" : "التالي" }
 
     func next(onFinish: () -> Void) {
         if isLastPage {

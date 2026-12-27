@@ -72,18 +72,18 @@ struct CameraView: View {
                     TranslationView(image: image, text: viewModel.text, history: history)
                 }
             }
-            .alert("ما لقينا نص في الصورة", isPresented: $viewModel.showError) {
-                Button("حاول مرة ثانية", role: .cancel) {}
+            .alert("لايوجد نص في الصورة", isPresented: $viewModel.showError) {
+                Button("حاول مرة اخرى", role: .cancel) {}
             }
-            .alert("ما عندنا إذن", isPresented: $showDenied) {
-                Button("فتح الإعدادات") {
+            .alert("لايوجد إذن", isPresented: $showDenied) {
+                Button("افتح الإعدادات") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         openURL(url)
                     }
                 }
                 Button("إلغاء", role: .cancel) {}
             } message: {
-                Text("فعّلي الإذن من الإعدادات عشان تقدرين تكملين.")
+                Text("قم بتفعيل الإذن للوصول الى الكاميرا من الإعدادات.")
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
