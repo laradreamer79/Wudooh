@@ -101,3 +101,14 @@ struct TranslationView: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
     }
 }
+
+#Preview {
+    NavigationStack {
+        TranslationView(
+            image: UIImage(named: "photo2") ?? UIImage(),
+            text: "هل رأيت الكمبيوتر؟",
+            history: RecentViewModel()
+        )
+    }
+    .environment(\.layoutDirection, .rightToLeft)
+}

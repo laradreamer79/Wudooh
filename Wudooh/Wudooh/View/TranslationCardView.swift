@@ -74,3 +74,4 @@ struct TranslationCard: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
     }
 }
+
