@@ -26,10 +26,13 @@ struct RecentlyView: View {
                 .font(.caption)
             }
             .padding()
+            .frame(maxWidth: .infinity)
             // يحرك الكرت لمكانه لما تثبتينه
             .animation(.default, value: viewModel.sortedTranslations.map(\.id))
         }
-        .background(Color("WudoohPrimaryColor"))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color("WudoohPrimaryColor").ignoresSafeArea())
+        .toolbarBackground(Color("WudoohPrimaryColor"), for: .navigationBar)
         .navigationTitle("الترجمات الأخيرة")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { viewModel.removeOld() }
