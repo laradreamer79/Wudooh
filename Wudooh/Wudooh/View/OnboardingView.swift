@@ -24,25 +24,20 @@ struct OnboardingView: View {
                     Spacer()
                 }
                 .frame(minHeight: 44)
+                .padding(.horizontal, 24)
 
-                GeometryReader { geometry in
-                    ScrollView {
-                        Group {
-                            if viewModel.currentPage == 0 {
-                                firstPage
-                            } else {
-                                secondPage
-                            }
-                        }
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
-                    }
+                TabView(selection: $viewModel.currentPage) {
+                    page { firstPage }.tag(0)
+                    page { secondPage }.tag(1)
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
 
                 pageDots
 
                 Button {
-                    viewModel.next(onFinish: onFinish)
+                    withAnimation {
+                        viewModel.next(onFinish: onFinish)
+                    }
                 } label: {
                     Text(viewModel.buttonTitle)
                         .font(.headline)
@@ -54,11 +49,23 @@ struct OnboardingView: View {
                         )
                 }
                 .buttonStyle(.plain)
+                .padding(.horizontal, 24)
             }
-            .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
         .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    private func page<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        let view = content()
+        return GeometryReader { geometry in
+            ScrollView {
+                view
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+            }
+        }
     }
 
     private var firstPage: some View {
@@ -111,12 +118,15 @@ struct OnboardingView: View {
 
     private var pageDots: some View {
         HStack(spacing: 8) {
-            ForEach(0..<3, id: \.self) { _ in
+            ForEach(0..<viewModel.pageCount, id: \.self) { index in
                 Circle()
-                    .fill(Theme.secondaryText)
+                    .fill(index == viewModel.currentPage
+                          ? Theme.accent
+                          : Theme.secondaryText.opacity(0.5))
                     .frame(width: 8, height: 8)
             }
         }
+        .animation(.easeInOut, value: viewModel.currentPage)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("الصفحة \(viewModel.currentPage + 1) من \(viewModel.pageCount)")
     }
