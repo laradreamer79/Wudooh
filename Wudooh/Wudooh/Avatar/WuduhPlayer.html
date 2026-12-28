@@ -1,5 +1,5 @@
 <!doctype html><html dir=rtl lang=ar><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<style>body{margin:0;background:#38586a;color:white;text-align:center;font:13px system-ui}#stage{height:calc(100vh - 68px)}#msg{padding:5px}#credit{font-size:10px}canvas{display:block}</style>
+<style>body{margin:0;background:#F7F5F0;color:#38586a;text-align:center;font:13px system-ui}#stage{height:calc(100vh - 68px)}#msg{padding:5px}#credit{font-size:10px}canvas{display:block}</style>
 <div id=stage></div><div id=msg>جاري تحميل الأفاتار…</div><div id=credit></div>
 <div hidden><input id=wrist type=checkbox checked><input id=gain value=75><input id=cal type=checkbox>
 <input id=speed value=1><input id=seek><button id=play></button><span id=state></span>
@@ -24,7 +24,7 @@ async function run(){
  const gltf=await new Promise((ok,fail)=>loader.parse(bin(assets.model).buffer,'',ok,fail)),vrm=gltf.userData.vrm
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.001,30),renderer=new T.WebGLRenderer({antialias:true})
  const box=el('stage');box.append(renderer.domElement);renderer.setPixelRatio(Math.min(devicePixelRatio,2))
- scene.background=new T.Color(0x38586a);scene.add(vrm.scene,new T.HemisphereLight(0xffffff,0xc8d8f0,2))
+ scene.background=new T.Color(0xF7F5F0);scene.add(vrm.scene,new T.HemisphereLight(0xffffff,0xc8d8f0,2))
  const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,3,4);scene.add(sun)
  const labels=['الإبهام','السبّابة','الوسطى','البنصر','الخنصر']
  const names=['Thumb','Index','Middle','Ring','Little'].map((f,k)=>(k?['Proximal','Intermediate','Distal']:['Metacarpal','Proximal','Distal']).map(s=>'right'+f+s))

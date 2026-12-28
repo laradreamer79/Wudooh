@@ -62,7 +62,7 @@ private struct F2Clip: View {
     @Environment(\.scenePhase) private var phase
     var body: some View {
         VStack(spacing: 14) {
-            Text("وضوح  ·  تجربة داخلية").font(.caption).foregroundStyle(.mint)
+            Text("وضوح  ·  تجربة داخلية").font(.caption).foregroundStyle(.black.opacity(0.7))
             Text(item.text).font(.title2.bold())
             if let problem = problem {
                 Text(problem).padding()
@@ -74,10 +74,10 @@ private struct F2Clip: View {
                 Button("إعادة") { send("replay") }
                 Button("تشغيل / إيقاف") { send("toggle") }
                 Button("تغيير السرعة") { send("slow") }
-            }.buttonStyle(.bordered).tint(.mint)
+            }.buttonStyle(.bordered).tint(Color("WudoohSecondaryColor"))
             Text("معاينة قيد المراجعة").font(.caption)
-        }.padding().background(Color(red: 0.05, green: 0.13, blue: 0.18))
-        .foregroundStyle(.white).environment(\.layoutDirection, .rightToLeft)
+        }.padding().background(Color("WudoohPrimaryColor"))
+        .foregroundStyle(.black).environment(\.layoutDirection, .rightToLeft)
         .onDisappear { send("pause") }
         .onChange(of: phase) { state in if state != .active { send("pause") } }
     }
