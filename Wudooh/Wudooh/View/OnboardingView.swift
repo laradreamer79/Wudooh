@@ -68,7 +68,7 @@ struct OnboardingView: View {
 
     private var firstPage: some View {
         VStack(spacing: 32) {
-            Image("OnboardingImage") // اسم الصورة في Assets
+            Image("photo1")
                 .resizable()
                 .scaledToFit()
                 .accessibilityLabel("تحويل صورة إلى ترجمة بلغة الإشارة")

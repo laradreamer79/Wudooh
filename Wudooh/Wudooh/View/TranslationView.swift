@@ -112,7 +112,7 @@ struct TranslationView: View {
 #Preview {
     NavigationStack {
         TranslationView(
-            image: UIImage(named: "photo2") ?? UIImage(),
+            image: UIImage(named: "photo1") ?? UIImage(),
             text: "هل رأيت الكمبيوتر؟",
             history: RecentViewModel()
         )
