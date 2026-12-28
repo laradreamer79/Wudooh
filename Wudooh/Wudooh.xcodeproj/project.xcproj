@@ -5,9 +5,10 @@
     "Release",
   ],
   "localizations": {
-    "development": "en",
+    "development": "ar",
     "supported": [
       "Base",
+      "en",
     ],
   },
   "files": [

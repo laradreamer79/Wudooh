@@ -10,6 +10,8 @@ struct OnboardingView: View {
 
             VStack(spacing: 24) {
                 HStack {
+                    Spacer() // يدف "تخطي" لليسار
+
                     if !viewModel.isLastPage {
                         Button(action: onFinish) {
                             Text("تخطي")
@@ -21,7 +23,6 @@ struct OnboardingView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    Spacer()
                 }
                 .frame(minHeight: 44)
                 .padding(.horizontal, 24)
