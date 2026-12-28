@@ -19,13 +19,20 @@ struct TranslationView: View {
     private var isLong: Bool { text.count > 90 }
 
     var body: some View {
-        GeometryReader { screen in
-            ScrollView {
-                card(videoHeight: max(260, screen.size.height - 250))
-                    .padding()
+        ZStack {
+            Color("WudoohPrimaryColor")
+                .ignoresSafeArea()
+
+            GeometryReader { screen in
+                ScrollView {
+                    card(videoHeight: max(260, screen.size.height - 250))
+                        .padding()
+                }
+                .scrollContentBackground(.hidden)
             }
         }
-        .background(Color("WudoohPrimaryColor"))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .toolbarBackground(Color("WudoohPrimaryColor"), for: .navigationBar)
         .navigationTitle("الترجمة")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -100,4 +107,15 @@ struct TranslationView: View {
         .padding(12)
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
     }
+}
+
+#Preview {
+    NavigationStack {
+        TranslationView(
+            image: UIImage(named: "photo2") ?? UIImage(),
+            text: "هل رأيت الكمبيوتر؟",
+            history: RecentViewModel()
+        )
+    }
+    .environment(\.layoutDirection, .rightToLeft)
 }

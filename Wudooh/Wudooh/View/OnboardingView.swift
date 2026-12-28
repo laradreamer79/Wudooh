@@ -43,10 +43,8 @@ struct OnboardingView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .frame(maxWidth: 338, minHeight: 52)
-                        .glassEffect(
-                            .regular.tint(Theme.accent).interactive(),
-                            in: .rect(cornerRadius: 14)
-                        )
+                        .background(Theme.accent, in: .rect(cornerRadius: 14))
+                        .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 24)
@@ -70,7 +68,7 @@ struct OnboardingView: View {
 
     private var firstPage: some View {
         VStack(spacing: 32) {
-            Image("OnboardingImage") // غيريه لاسم الصورة في Assets
+            Image("OnboardingImage") // اسم الصورة في Assets
                 .resizable()
                 .scaledToFit()
                 .accessibilityLabel("تحويل صورة إلى ترجمة بلغة الإشارة")
@@ -90,7 +88,7 @@ struct OnboardingView: View {
 
     private var secondPage: some View {
         VStack(spacing: 32) {
-            featureCard(icon: "camera", text: "التقط صورة او اختر من المعرض")
+            featureCard(icon: "camera.fill", text: "التقط صورة او اختر من المعرض")
             featureCard(icon: "play.rectangle.fill", text: "سيتم ترجمتها إلى فيديو بلغة الاشارة")
             featureCard(icon: "bookmark.fill", text: "يمكنك حفظها او الرجوع إليها لاحقًا")
         }

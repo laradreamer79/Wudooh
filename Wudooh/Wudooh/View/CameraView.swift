@@ -140,3 +140,8 @@ struct CameraPicker: UIViewControllerRepresentable {
         }
     }
 }
+
+#Preview {
+    CameraView()
+        .environment(\.layoutDirection, .rightToLeft)
+}
