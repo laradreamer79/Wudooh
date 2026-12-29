@@ -3,6 +3,7 @@ import WebKit
 
 struct WuduhAvatarView: View {
     let history: RecentViewModel
+    private let controlFont = Font.system(size: 36)
     @State private var player = WKWebView(frame: .zero)
     @State private var problem: String?
     @State private var playing = false
@@ -21,13 +22,13 @@ struct WuduhAvatarView: View {
             }
 
             HStack {
-                Menu {
-                    NavigationLink("الجمل المتاحة", destination: WuduhPhrasesView())
-                    Text(verbatim: "VRM1_Constraint_Twist_Sample · pixiv Inc")
+                Button {
+                    send("slow")
                 } label: {
-                    Label("المزيد", systemImage: "ellipsis")
+                    Label("تغيير سرعة التشغيل", systemImage: "speedometer")
                         .frame(width: 44, height: 44)
                 }
+                .disabled(!ready)
                 Spacer()
                 Button {
                     send("toggle")
@@ -46,8 +47,23 @@ struct WuduhAvatarView: View {
                 .disabled(!ready)
             }
             .labelStyle(.iconOnly)
+            .font(controlFont)
             .frame(maxWidth: 290)
             .tint(Color("WudoohSecondaryColor"))
+        }
+        .overlay(alignment: .topLeading) {
+            Menu {
+                NavigationLink("الجمل المتاحة", destination: WuduhPhrasesView())
+                Text(verbatim: "VRM1_Constraint_Twist_Sample · pixiv Inc")
+            } label: {
+                Label("المزيد", systemImage: "ellipsis")
+                    .frame(width: 44, height: 44)
+            }
+            .labelStyle(.iconOnly)
+            .font(.system(size: 30))
+            .tint(Color("WudoohSecondaryColor"))
+            .padding(.leading, 16)
+            .padding(.top, 12)
         }
         .overlay(alignment: .topTrailing) {
             NavigationLink {
@@ -55,7 +71,7 @@ struct WuduhAvatarView: View {
             } label: {
                 Label("السجل", systemImage: "clock.arrow.circlepath")
                     .labelStyle(.iconOnly)
-                    .font(.title2)
+                    .font(.system(size: 30))
                     .foregroundStyle(Color("WudoohSecondaryColor"))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
