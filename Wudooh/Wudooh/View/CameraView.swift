@@ -15,45 +15,30 @@ struct CameraView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                Button("فتح الكاميرا", systemImage: "camera.fill") {
-                    Task { await openCamera() }
-                }
-                .buttonStyle(.borderedProminent)
+            VStack(spacing: 14) {
+                WuduhAvatarView(history: history)
 
-                Button("اختيار من الألبوم", systemImage: "photo.on.rectangle") {
-                    Task { await openAlbum() }
-                }
-                .buttonStyle(.bordered)
+                VStack(spacing: 12) {
+                    Button("فتح الكاميرا", systemImage: "camera.fill") {
+                        Task { await openCamera() }
+                    }
+                    .buttonStyle(HomeActionStyle(primary: true))
 
+                    Button("اختيار من الألبوم", systemImage: "photo.on.rectangle") {
+                        Task { await openAlbum() }
+                    }
+                    .buttonStyle(HomeActionStyle(primary: false))
+                }
+                .padding(.bottom, 8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color("WudoohPrimaryColor").ignoresSafeArea())
+            .disabled(viewModel.isScanning)
+            .overlay {
                 if viewModel.isScanning {
                     ProgressView("جاري المسح...")
-                }
-            }
-            .controlSize(.large)
-            .tint(Color("WudoohSecondaryColor"))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color("WudoohPrimaryColor"))
-            .disabled(viewModel.isScanning)
-            .toolbar {
-                // Temporary shortcut for testing avatar animations.
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        WuduhPhrasesView()
-                    } label: {
-                        Label("عرض حركات الشخصية", systemImage: "person.wave.2.fill")
-                            .labelStyle(.iconOnly)
-                            .foregroundStyle(Color("WudoohSecondaryColor"))
-                    }
-                }
-
-                ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink {
-                        RecentlyView(viewModel: history)
-                    } label: {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(Color("WudoohSecondaryColor"))
-                    }
+                        .padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
             .fullScreenCover(isPresented: $showCamera, onDismiss: {
@@ -155,4 +140,22 @@ struct CameraPicker: UIViewControllerRepresentable {
 #Preview {
     CameraView()
         .environment(\.layoutDirection, .rightToLeft)
+}
+
+private struct HomeActionStyle: ButtonStyle {
+    let primary: Bool
+    private let orange = Color("WudoohSecondaryColor")
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: 200, minHeight: 52)
+            .foregroundStyle(primary ? Color.white : orange)
+            .background(primary ? orange : Color(red: 1, green: 0.88, blue: 0.82),
+                        in: RoundedRectangle(cornerRadius: 20))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
 }

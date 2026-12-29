@@ -2,27 +2,55 @@ import SwiftUI
 import WebKit
 
 struct WuduhAvatarView: View {
+    let history: RecentViewModel
     @State private var player = WKWebView(frame: .zero)
     @State private var problem: String?
+    @State private var playing = false
+    @State private var ready = false
     @Environment(\.scenePhase) private var phase
+
     var body: some View {
-        VStack(spacing: 14) {
-            Text("وضوح  ·  تجربة داخلية").font(.caption).foregroundStyle(.black.opacity(0.7))
-            Text("هل رأيت الكمبيوتر؟").font(.title2.bold())
-            if let problem = problem {
+        VStack(spacing: 8) {
+            if let problem {
                 Text(problem).padding()
             } else {
-                WuduhSurface(player: player, problem: $problem)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                WuduhSurface(player: player, problem: $problem, playing: $playing, ready: $ready)
+                    .frame(maxWidth: 480)
+                    .padding(.top, 54)
+                    .padding(.bottom, 32)
             }
+
             HStack {
-                Button("إعادة") { send("replay") }
-                Button("تشغيل / إيقاف") { send("toggle") }
-                Button("تغيير السرعة") { send("slow") }
-            }.buttonStyle(.bordered).tint(Color("WudoohSecondaryColor"))
-            Text("معاينة قيد المراجعة").font(.caption)
-        }.padding().background(Color("WudoohPrimaryColor"))
-        .foregroundStyle(.black).environment(\.layoutDirection, .rightToLeft)
+                Menu {
+                    NavigationLink("الجمل المتاحة", destination: WuduhPhrasesView())
+                    NavigationLink("السجل", destination: RecentlyView(viewModel: history))
+                    Text(verbatim: "VRM1_Constraint_Twist_Sample · pixiv Inc")
+                } label: {
+                    Label("المزيد", systemImage: "ellipsis")
+                        .frame(width: 44, height: 44)
+                }
+                Spacer()
+                Button {
+                    send("toggle")
+                } label: {
+                    Label(playing ? "إيقاف مؤقت" : "تشغيل", systemImage: playing ? "pause.fill" : "play.fill")
+                        .frame(width: 44, height: 44)
+                }
+                .disabled(!ready)
+                Spacer()
+                Button {
+                    send("replay")
+                } label: {
+                    Label("إعادة", systemImage: "arrow.counterclockwise")
+                        .frame(width: 44, height: 44)
+                }
+                .disabled(!ready)
+            }
+            .labelStyle(.iconOnly)
+            .frame(maxWidth: 290)
+            .tint(Color("WudoohSecondaryColor"))
+        }
+        .environment(\.layoutDirection, .rightToLeft)
         .onDisappear { send("pause") }
         .onChange(of: phase) { state in if state != .active { send("pause") } }
     }
@@ -34,6 +62,32 @@ struct WuduhAvatarView: View {
 private struct WuduhSurface: UIViewRepresentable {
     let player: WKWebView
     @Binding var problem: String?
+    @Binding var playing: Bool
+    @Binding var ready: Bool
+
+    final class Coordinator: NSObject, WKScriptMessageHandler {
+        let surface: WuduhSurface
+
+        init(_ surface: WuduhSurface) {
+            self.surface = surface
+        }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            if let state = message.body as? Bool {
+                surface.ready = true
+                surface.playing = state
+            } else if let error = message.body as? String {
+                surface.problem = error
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "playback")
+    }
+
     func makeUIView(context: Context) -> WKWebView {
         player.isOpaque = false
         player.scrollView.isScrollEnabled = false
@@ -47,6 +101,22 @@ private struct WuduhSurface: UIViewRepresentable {
             let controller = player.configuration.userContentController
             controller.removeAllUserScripts()
             controller.addUserScript(script)
+            controller.add(context.coordinator, name: "playback")
+            // Keep the standalone phrase player unchanged and reflect natural playback completion.
+            let homeScript = """
+            const style = document.createElement('style');
+            style.textContent = '#stage{height:100vh} #msg,#credit{display:none}';
+            document.head.append(style);
+            window.dispatchEvent(new Event('resize'));
+            const reportPlayback = () => {
+                const channel = window.webkit.messageHandlers.playback;
+                if (window.motion) channel.postMessage(el('play').textContent === 'إيقاف');
+                else if (msg.textContent.includes('تعذر')) channel.postMessage(msg.textContent);
+            };
+            new MutationObserver(reportPlayback).observe(msg, {childList:true});
+            reportPlayback();
+            """
+            controller.addUserScript(WKUserScript(source: homeScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
             player.loadFileURL(page, allowingReadAccessTo: page)
         } catch {
             DispatchQueue.main.async { problem = "تأكدي من إضافة WuduhPlayer.html و WuduhMotion.json إلى التطبيق" }
@@ -57,5 +127,5 @@ private struct WuduhSurface: UIViewRepresentable {
 }
 
 #Preview {
-    WuduhAvatarView()
+    WuduhAvatarView(history: RecentViewModel())
 }
