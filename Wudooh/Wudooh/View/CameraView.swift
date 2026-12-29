@@ -36,6 +36,19 @@ struct CameraView: View {
             .background(Color("WudoohPrimaryColor"))
             .disabled(viewModel.isScanning)
             .toolbar {
+                // Temporary shortcut for testing avatar animations.
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        WuduhPhrasesView()
+                    } label: {
+                        Label("عرض حركات الشخصية", systemImage: "person.wave.2.fill")
+                            .labelStyle(.iconOnly)
+                            .foregroundStyle(Color("WudoohSecondaryColor"))
+                    }
+                    .tint(Color("WudoohSecondaryColor"))
+
+                }
+
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {
                         RecentlyView(viewModel: history)
