@@ -45,6 +45,8 @@ struct CameraView: View {
                             .labelStyle(.iconOnly)
                             .foregroundStyle(Color("WudoohSecondaryColor"))
                     }
+                    .tint(Color("WudoohSecondaryColor"))
+
                 }
 
                 ToolbarItem(placement: .topBarLeading) {
