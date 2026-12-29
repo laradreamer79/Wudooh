@@ -11,6 +11,7 @@ struct TranslationView: View {
     let image: UIImage
     let text: String
     let history: RecentViewModel
+    
 
     @State private var player: AVPlayer?
     @State private var isExpanded = false
@@ -108,14 +109,16 @@ struct TranslationView: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
     }
 }
-
 #Preview {
-    NavigationStack {
-        TranslationView(
-            image: UIImage(named: "photo1") ?? UIImage(),
-            text: "هل رأيت الكمبيوتر؟",
-            history: RecentViewModel()
-        )
+    NavigationStack(path: .constant([1])) {
+        Color.clear
+            .navigationDestination(for: Int.self) { _ in
+                TranslationView(
+                    image: UIImage(named: "photo1") ?? UIImage(),
+                    text: "هل رأيت الكمبيوتر؟",
+                    history: RecentViewModel()
+                )
+            }
     }
     .environment(\.layoutDirection, .rightToLeft)
 }
