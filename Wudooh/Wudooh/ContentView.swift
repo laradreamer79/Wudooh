@@ -2,22 +2,20 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var showSplash = true
-    @State private var showOnboarding = true
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
 
     var body: some View {
         ZStack {
             if showSplash {
                 SplashView()
                     .transition(.opacity)
-            } else if showOnboarding {
+            } else if !hasSeenOnboarding {
                 OnboardingView(onFinish: {
-                    showOnboarding = false
+                    hasSeenOnboarding = true
                 })
                 .transition(.opacity)
             } else {
-                // مؤقتاً إلى أن تسوين الشاشة الرئيسية
                 CameraView()
-                    .preferredColorScheme(.light)
             }
         }
         .task {
