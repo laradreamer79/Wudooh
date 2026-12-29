@@ -23,7 +23,6 @@ struct WuduhAvatarView: View {
             HStack {
                 Menu {
                     NavigationLink("الجمل المتاحة", destination: WuduhPhrasesView())
-                    NavigationLink("السجل", destination: RecentlyView(viewModel: history))
                     Text(verbatim: "VRM1_Constraint_Twist_Sample · pixiv Inc")
                 } label: {
                     Label("المزيد", systemImage: "ellipsis")
@@ -49,6 +48,20 @@ struct WuduhAvatarView: View {
             .labelStyle(.iconOnly)
             .frame(maxWidth: 290)
             .tint(Color("WudoohSecondaryColor"))
+        }
+        .overlay(alignment: .topTrailing) {
+            NavigationLink {
+                RecentlyView(viewModel: history)
+            } label: {
+                Label("السجل", systemImage: "clock.arrow.circlepath")
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(Color("WudoohSecondaryColor"))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .padding(.trailing, 16)
+            .padding(.top, 12)
         }
         .environment(\.layoutDirection, .rightToLeft)
         .onDisappear { send("pause") }
