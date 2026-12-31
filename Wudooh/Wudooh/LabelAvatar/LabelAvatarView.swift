@@ -13,15 +13,19 @@ struct LabelAvatarView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let web = WKWebView()
-        if let html = resource("LabelPlayer", "html").flatMap({ String(data: $0, encoding: .utf8) }),
-           let data = resource("label_msg_\(id)", "json"),
-           let motion = try? JSONDecoder().decode(Motion.self, from: data) {
-            let page = html.replacingOccurrences(of: "__TRACK__", with: motion.track)
-                .replacingOccurrences(of: "__SRC__", with: motion.src)
-                .replacingOccurrences(of: "__FPS__", with: String(motion.fps))
+        if let page = Self.page(for: id) {
             web.loadHTMLString(page, baseURL: URL(string: "https://localhost/"))
         }
         return web
+    }
+
+    static func page(for id: Int) -> String? {
+        guard let html = resource("LabelPlayer", "html").flatMap({ String(data: $0, encoding: .utf8) }),
+           let data = resource("label_msg_\(id)", "json"),
+           let motion = try? JSONDecoder().decode(Motion.self, from: data) else { return nil }
+        return html.replacingOccurrences(of: "__TRACK__", with: motion.track)
+                .replacingOccurrences(of: "__SRC__", with: motion.src)
+                .replacingOccurrences(of: "__FPS__", with: String(motion.fps))
     }
 
     func updateUIView(_ web: WKWebView, context: Context) {}

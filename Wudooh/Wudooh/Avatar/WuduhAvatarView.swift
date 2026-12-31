@@ -122,12 +122,10 @@ private struct WuduhSurface: UIViewRepresentable {
         player.isOpaque = false
         player.scrollView.isScrollEnabled = false
         do {
-            let app = Bundle.main
-            guard let page = app.url(forResource: "WuduhPlayer", withExtension: "html"),
-                  let phrase = F2Phrase.defaultPhrase()
-            else { throw CocoaError(.fileNoSuchFile) }
-            let encoded = phrase.motion
-            let script = WKUserScript(source: "window.stepEveryFrame=true;window.track64='\(encoded)'", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            guard let page = LabelAvatarView.page(for: 900) else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            let script = WKUserScript(source: "window.playOnce = true", injectionTime: .atDocumentStart, forMainFrameOnly: true)
             let controller = player.configuration.userContentController
             controller.removeAllUserScripts()
             controller.addUserScript(script)
@@ -147,9 +145,9 @@ private struct WuduhSurface: UIViewRepresentable {
             reportPlayback();
             """
             controller.addUserScript(WKUserScript(source: homeScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-            player.loadFileURL(page, allowingReadAccessTo: page)
+            player.loadHTMLString(page, baseURL: URL(string: "https://localhost/"))
         } catch {
-            DispatchQueue.main.async { problem = "تأكدي من إضافة WuduhPlayer.html و WuduhPhrases 2.json إلى التطبيق" }
+            DispatchQueue.main.async { problem = "تأكدي من إضافة LabelPlayer.html و label_msg_900.json إلى التطبيق" }
         }
         return player
     }

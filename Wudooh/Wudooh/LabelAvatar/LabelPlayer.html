@@ -215,7 +215,7 @@ async function run(){
   function tick(now){
    const n=Math.min((N-1),start+Math.floor(Math.max(0,now-t)*(__FPS__/1000)*Number(el('speed').value)))
    if(i!==n){i=n;draw()}
-   if(i===(N-1)){stop();el('play').click()}else anim=requestAnimationFrame(tick)
+   if(i===(N-1)){stop();if(!window.playOnce)el('play').click()}else anim=requestAnimationFrame(tick)
   }
   tick(t)
  }
