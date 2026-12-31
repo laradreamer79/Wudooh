@@ -72,6 +72,7 @@ struct TranslationView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
 
                 VStack(alignment: .leading, spacing: 8) {
+                    Text("تمت قراءة الملصق ✅").font(.headline)
                     Text(text)
                         .lineLimit(isExpanded ? nil : 4)
 
@@ -104,6 +105,8 @@ struct TranslationView: View {
                         .id(phrase.id)
                 } else if let player {
                     VideoPlayer(player: player)
+                } else if LabelMatcher.canPlay(text) {
+                    LabelSequenceView(text: text).id(text)
                 } else {
                     Text("تعذّر تحديد العبارة بدقة. راجع ملصق المنتج ومعلومات الحساسية.")
                         .foregroundStyle(.secondary)
@@ -113,6 +116,11 @@ struct TranslationView: View {
             }
             .frame(height: videoHeight)
             .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            if player == nil {
+                LabelSummarySheet(image: image, text: text, messageID: phrase?.id)
+                    .id(text)
+            }
         }
         .padding(12)
         .background(.white, in: RoundedRectangle(cornerRadius: 16))

@@ -17,6 +17,18 @@ struct CameraView: View {
         NavigationStack {
             VStack(spacing: 14) {
                 WuduhAvatarView(history: history)
+                    .overlay(alignment: .top) {
+                        NavigationLink {
+                            LabelAvatarView(id: 900)
+                                .navigationTitle("أهلاً بك 👋")
+                                .navigationBarTitleDisplayMode(.inline)
+                        } label: {
+                            Text("أهلاً بك 👋")
+                                .font(.headline)
+                                .frame(minHeight: 44)
+                        }
+                        .tint(Color("WudoohSecondaryColor"))
+                    }
 
                 VStack(spacing: 12) {
                     Button("فتح الكاميرا", systemImage: "camera.fill") {
