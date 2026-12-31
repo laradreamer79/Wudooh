@@ -33,7 +33,13 @@ class CameraViewModel {
             .compactMap { $0.topCandidates(1).first?.string }
             .joined(separator: " ")
 
+        #if DEBUG
+        print("[G2] OCR: \(text)")
+        #endif
         if text.isEmpty {
+            #if DEBUG
+            print("[G2] Review required: no recognized text")
+            #endif
             showError = true
         } else {
             showTranslation = true

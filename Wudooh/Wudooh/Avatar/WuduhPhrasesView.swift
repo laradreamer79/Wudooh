@@ -1,8 +1,50 @@
 import SwiftUI
 import WebKit
 
-private struct F2Phrase: Decodable, Identifiable {
+struct F2Phrase: Decodable, Identifiable {
     let id, text, motion: String
+
+    // Temporary demo: select the first bundled animation independently of OCR.
+    static func defaultPhrase() -> F2Phrase? {
+        guard let phrase = bundledPhrases()?.first,
+              let motion = Data(base64Encoded: phrase.motion),
+              let frames = try? JSONSerialization.jsonObject(with: motion) as? [Any],
+              !frames.isEmpty else {
+            #if DEBUG
+            print("Unable to load the first animation from WuduhPhrases 2.json")
+            #endif
+            return nil
+        }
+        #if DEBUG
+        print("Loaded phrase: \(phrase.text) • Frame count: \(frames.count)")
+        #endif
+        return phrase
+    }
+
+    private static func bundledPhrases() -> [F2Phrase]? {
+        guard let url = Bundle.main.url(forResource: "WuduhPhrases 2", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let phrases = try? JSONDecoder().decode([F2Phrase].self, from: data) else {
+            return nil
+        }
+
+        return phrases
+    }
+
+    static func matchingPhrase(for text: String) -> F2Phrase? {
+        guard let phrases = bundledPhrases() else { return nil }
+        // OCR can split words or omit Arabic diacritics and hamzas.
+        func normalized(_ value: String) -> String {
+            value.replacingOccurrences(of: "[ً-ْٰ]", with: "", options: .regularExpression)
+                .replacingOccurrences(of: "[أإآ]", with: "ا", options: .regularExpression)
+                .replacingOccurrences(of: "ة", with: "ه")
+                .filter { $0.isLetter || $0.isNumber }
+                .replacingOccurrences(of: "ـ", with: "")
+        }
+        let input = normalized(text)
+        guard !input.isEmpty else { return nil }
+        return phrases.first { normalized($0.text) == input }
+    }
 }
 
 struct WuduhPhrasesView: View {
@@ -47,6 +89,10 @@ struct WuduhPhrasesView: View {
                 guard let url = Bundle.main.url(forResource: "WuduhPhrases", withExtension: "json")
                     else { throw CocoaError(.fileNoSuchFile) }
                 items = try JSONDecoder().decode([F2Phrase].self, from: Data(contentsOf: url))
+                if let demo = F2Phrase.defaultPhrase() {
+                    items.removeAll { $0.id == demo.id }
+                    items.insert(demo, at: 0)
+                }
                 query = items.first?.text ?? ""
             } catch {
                 self.error = "تعذر فتح WuduhPhrases.json من ملفات التطبيق"
@@ -55,19 +101,22 @@ struct WuduhPhrasesView: View {
     }
 }
 
-private struct F2Clip: View {
+struct F2Clip: View {
+    var embedded = false
     let item: F2Phrase
     @State private var player = WKWebView(frame: .zero)
     @State private var problem: String?
     @Environment(\.scenePhase) private var phase
     var body: some View {
         VStack(spacing: 14) {
-            Text("وضوح  ·  تجربة داخلية").font(.caption).foregroundStyle(.black.opacity(0.7))
-            Text(item.text).font(.title2.bold())
+            if !embedded {
+                Text("وضوح  ·  تجربة داخلية").font(.caption).foregroundStyle(.black.opacity(0.7))
+                Text(item.text).font(.title2.bold())
+            }
             if let problem = problem {
                 Text(problem).padding()
             } else {
-                F2Surface(encoded: item.motion, player: player, problem: $problem)
+                F2Surface(encoded: item.motion, autoplay: embedded, player: player, problem: $problem)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
             }
             HStack {
@@ -75,7 +124,7 @@ private struct F2Clip: View {
                 Button("تشغيل / إيقاف") { send("toggle") }
                 Button("تغيير السرعة") { send("slow") }
             }.buttonStyle(.bordered).tint(Color("WudoohSecondaryColor"))
-            Text("معاينة قيد المراجعة").font(.caption)
+            if !embedded { Text("معاينة قيد المراجعة").font(.caption) }
         }.padding().background(Color("WudoohPrimaryColor"))
         .foregroundStyle(.black).environment(\.layoutDirection, .rightToLeft)
         .onDisappear { send("pause") }
@@ -88,6 +137,7 @@ private struct F2Clip: View {
 
 private struct F2Surface: UIViewRepresentable {
     let encoded: String
+    let autoplay: Bool
     let player: WKWebView
     @Binding var problem: String?
     func makeUIView(context: Context) -> WKWebView {
@@ -102,9 +152,15 @@ private struct F2Surface: UIViewRepresentable {
             let controller = player.configuration.userContentController
             controller.removeAllUserScripts()
             controller.addUserScript(script)
+            let playback = WKUserScript(
+                source: "window.stepEveryFrame = true; window.autoplayTranslation = \(autoplay);",
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+            controller.addUserScript(playback)
             player.loadFileURL(page, allowingReadAccessTo: page)
         } catch {
-            DispatchQueue.main.async { problem = "تأكدي من إضافة WuduhPlayer.html و WuduhPhrases.json إلى التطبيق" }
+            DispatchQueue.main.async { problem = "تأكدي من إضافة WuduhPlayer.html وملف الحركات إلى التطبيق" }
         }
         return player
     }

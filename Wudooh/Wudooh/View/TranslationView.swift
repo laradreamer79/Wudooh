@@ -11,8 +11,8 @@ struct TranslationView: View {
     let image: UIImage
     let text: String
     let history: RecentViewModel
-    
 
+    @State private var phrase: G1Phrase?
     @State private var player: AVPlayer?
     @State private var isExpanded = false
     private let orange = Color("WudoohSecondaryColor")
@@ -46,8 +46,14 @@ struct TranslationView: View {
                 }
             }
         }
-        .onAppear {
-            if let url = SignVideoService().video(for: text) {
+        .task(id: text) {
+            player?.pause()
+            player = nil
+            phrase = G1Phrase.animation(for: text)
+            // Keep the two existing non-food signs only for exact standalone labels.
+            let label = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let videos = SignVideoService()
+            if phrase == nil, videos.videos[label] != nil, let url = videos.video(for: label) {
                 player = AVPlayer(url: url)
                 player?.play()
             }
@@ -93,10 +99,13 @@ struct TranslationView: View {
             .foregroundStyle(orange)
 
             Group {
-                if let player {
+                if let phrase {
+                    F2Clip(embedded: true, item: F2Phrase(id: phrase.id, text: phrase.text, motion: phrase.motion))
+                        .id(phrase.id)
+                } else if let player {
                     VideoPlayer(player: player)
                 } else {
-                    Text("الترجمة غير متوفرة لهذي العبارة")
+                    Text("تعذّر تحديد العبارة بدقة. راجع ملصق المنتج ومعلومات الحساسية.")
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color.gray.opacity(0.08))
@@ -115,7 +124,7 @@ struct TranslationView: View {
             .navigationDestination(for: Int.self) { _ in
                 TranslationView(
                     image: UIImage(named: "photo1") ?? UIImage(),
-                    text: "هل رأيت الكمبيوتر؟",
+                    text: "قد يحتوي على الفول السوداني",
                     history: RecentViewModel()
                 )
             }

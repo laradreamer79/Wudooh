@@ -218,7 +218,7 @@ async function run(){
   const start=i===(N-1)?0:i,t=performance.now()
   function tick(now){
    const n=Math.min((N-1),start+Math.floor(Math.max(0,now-t)*.025*Number(el('speed').value)))
-   if(i!==n){i=n;draw()}
+   if(i!==n){i=window.stepEveryFrame ? Math.min(i+1,n) : n;draw()}
    if(i===(N-1))stop();else anim=requestAnimationFrame(tick)
   }
   tick(t)
@@ -240,6 +240,15 @@ async function run(){
 
  window.motion={toggle:()=>el('play').click(),pause:()=>stop(),replay:()=>{go(0);el('play').click()},slow:()=>{stop();el('speed').value=Number(el('speed').value)===1 ? .5 : 1;el('play').click()}}
  msg.textContent='جاهز · اسحبي لتدوير العرض'
+ if(window.autoplayTranslation){
+  function startWhenVisible(){
+   if(document.hidden)return
+   document.removeEventListener('visibilitychange',startWhenVisible)
+   if(!playing)window.motion.toggle()
+  }
+  document.addEventListener('visibilitychange',startWhenVisible)
+  startWhenVisible()
+ }
 }
 run().catch(e=>msg.textContent='تعذر العرض · '+e.message)
 </script></div></html>

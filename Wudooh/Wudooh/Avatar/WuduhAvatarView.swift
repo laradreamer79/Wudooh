@@ -123,10 +123,10 @@ private struct WuduhSurface: UIViewRepresentable {
         do {
             let app = Bundle.main
             guard let page = app.url(forResource: "WuduhPlayer", withExtension: "html"),
-                  let track = app.url(forResource: "WuduhMotion", withExtension: "json")
+                  let phrase = F2Phrase.defaultPhrase()
             else { throw CocoaError(.fileNoSuchFile) }
-            let encoded = try Data(contentsOf: track).base64EncodedString()
-            let script = WKUserScript(source: "window.track64='\(encoded)'", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            let encoded = phrase.motion
+            let script = WKUserScript(source: "window.stepEveryFrame=true;window.track64='\(encoded)'", injectionTime: .atDocumentStart, forMainFrameOnly: true)
             let controller = player.configuration.userContentController
             controller.removeAllUserScripts()
             controller.addUserScript(script)
@@ -148,7 +148,7 @@ private struct WuduhSurface: UIViewRepresentable {
             controller.addUserScript(WKUserScript(source: homeScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
             player.loadFileURL(page, allowingReadAccessTo: page)
         } catch {
-            DispatchQueue.main.async { problem = "تأكدي من إضافة WuduhPlayer.html و WuduhMotion.json إلى التطبيق" }
+            DispatchQueue.main.async { problem = "تأكدي من إضافة WuduhPlayer.html و WuduhPhrases 2.json إلى التطبيق" }
         }
         return player
     }
