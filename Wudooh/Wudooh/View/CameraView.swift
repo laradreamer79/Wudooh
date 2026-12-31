@@ -16,6 +16,13 @@ struct CameraView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 20) {
+                Text("أهلاً بك 👋").font(.title.bold())
+
+                LabelAvatarView(id: 900)
+                    .frame(height: 420)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal)
+
                 Button("فتح الكاميرا", systemImage: "camera.fill") {
                     Task { await openCamera() }
                 }

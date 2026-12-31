@@ -66,16 +66,7 @@ struct TranslationView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(text)
-                        .lineLimit(isExpanded ? nil : 4)
-
-                    if isLong {
-                        Button(isExpanded ? "عرض أقل" : "عرض المزيد") {
-                            withAnimation { isExpanded.toggle() }
-                        }
-                        .font(.subheadline.bold())
-                        .foregroundStyle(orange)
-                    }
+                    Text("تم قراءة الملصق ✅").font(.headline)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -92,18 +83,7 @@ struct TranslationView: View {
             .font(.subheadline.bold())
             .foregroundStyle(orange)
 
-            Group {
-                if let player {
-                    VideoPlayer(player: player)
-                } else {
-                    Text("الترجمة غير متوفرة لهذي العبارة")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.gray.opacity(0.08))
-                }
-            }
-            .frame(height: videoHeight)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            LabelSummarySheet(image: image, text: text)
         }
         .padding(12)
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
