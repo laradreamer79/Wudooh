@@ -159,9 +159,9 @@ struct LabelSummarySheet: View {
             Text("📅 تاريخ الانتهاء: " + (info.expiry ?? "غير معروف"))
                 .font(.headline)
 
-            Text(expiryStatus(info.expiry))
+            Text("تحقق من تاريخ الانتهاء على العبوة")
                 .font(.headline.bold())
-                .foregroundStyle(expiryColor(info.expiry))
+                .foregroundStyle(.secondary)
             DisclosureGroup("تأكد من الأرقام في الملصق") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach([info.per, info.calories, info.sugar, info.fat].compactMap { $0 }, id: \.self) { row in
