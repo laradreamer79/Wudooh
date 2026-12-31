@@ -64,6 +64,7 @@ struct WuduhAvatarView: View {
             .tint(Color("WudoohSecondaryColor"))
             .padding(.leading, 16)
             .padding(.top, 12)
+            .hidden() // Temporarily hide the More menu.
         }
         .overlay(alignment: .topTrailing) {
             NavigationLink {
